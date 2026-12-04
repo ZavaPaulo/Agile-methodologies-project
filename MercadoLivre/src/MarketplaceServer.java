@@ -186,7 +186,8 @@ public class MarketplaceServer {
                             textoObrigatorio(dados, "detalheProduto"),
                             decimalObrigatorio(dados, "valor"),
                             inteiroObrigatorio(dados, "quantidadeDisponivel"),
-                            textoObrigatorio(dados, "categoria")
+                            textoObrigatorio(dados, "categoria"),
+                            textoOpcional(dados, "imagemUrl")
                     );
                     CATALOGO.adicionarProduto(produto);
                     responderJson(exchange, 201, produtoComoJson(produto));
@@ -217,6 +218,7 @@ public class MarketplaceServer {
                     double valorAnterior = produto.getValor();
                     int estoqueAnterior = produto.getQuantidadeDisponivel();
                     String categoriaAnterior = produto.getCategoria();
+                    String imagemAnterior = produto.getImagemUrl();
                     try {
                         if (dados.containsKey("nomeProduto")) {
                             produto.setNomeProduto(textoObrigatorio(dados, "nomeProduto"));
@@ -233,12 +235,16 @@ public class MarketplaceServer {
                         if (dados.containsKey("categoria")) {
                             produto.setCategoria(textoObrigatorio(dados, "categoria"));
                         }
+                        if (dados.containsKey("imagemUrl")) {
+                            produto.setImagemUrl(textoOpcional(dados, "imagemUrl"));
+                        }
                     } catch (IllegalArgumentException erro) {
                         produto.setNomeProduto(nomeAnterior);
                         produto.setDetalheProduto(detalheAnterior);
                         produto.setValor(valorAnterior);
                         produto.setQuantidadeDisponivel(estoqueAnterior);
                         produto.setCategoria(categoriaAnterior);
+                        produto.setImagemUrl(imagemAnterior);
                         throw erro;
                     }
                     responderJson(exchange, 200, produtoComoJson(produto));
@@ -500,6 +506,7 @@ public class MarketplaceServer {
         dados.put("valor", produto.getValor());
         dados.put("quantidadeDisponivel", produto.getQuantidadeDisponivel());
         dados.put("categoria", produto.getCategoria());
+        dados.put("imagemUrl", produto.getImagemUrl());
         dados.put("esgotado", produto.estaEsgotado());
         return dados;
     }

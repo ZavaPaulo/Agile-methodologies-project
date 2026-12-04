@@ -53,6 +53,11 @@
             <input name="quantidadeDisponivel" type="number" step="1" min="0" required>
           </label>
         </div>
+        <label>Imagem do produto (URL, opcional)
+          <input name="imagemUrl" type="url" maxlength="2000" placeholder="https://exemplo.com/foto.jpg" autocomplete="off">
+        </label>
+        <img id="previaImagem" alt="Pré-visualização da imagem" hidden
+             style="max-width:100%;max-height:160px;object-fit:contain;border:1px solid #ddd;border-radius:6px;background:#fafafa">
         <p class="mensagem-erro" id="erroForm" role="alert" hidden></p>
         <button class="btn" type="submit" id="btnSalvar">Cadastrar anúncio</button>
         <button class="btn sec" type="button" id="btnCancelar" hidden>Cancelar edição</button>
@@ -88,6 +93,19 @@
   const btnSalvar = document.getElementById("btnSalvar");
   const btnCancelar = document.getElementById("btnCancelar");
   const tituloForm = document.getElementById("tituloForm");
+
+  const campoImagem = form.elements.imagemUrl;
+  const previa = document.getElementById("previaImagem");
+
+  function atualizarPrevia() {
+    const url = campoImagem.value.trim();
+    if (!/^https?:\/\//i.test(url)) { previa.hidden = true; previa.removeAttribute("src"); return; }
+    previa.hidden = false;
+    previa.src = url;
+  }
+  previa.addEventListener("error", function () { previa.hidden = true; });
+  campoImagem.addEventListener("input", atualizarPrevia);
+  form.addEventListener("reset", function () { setTimeout(atualizarPrevia, 0); });
 
   let produtos = [];
   let idEmEdicao = null;
@@ -163,6 +181,8 @@
     form.elements.categoria.value = produto.categoria;
     form.elements.valor.value = produto.valor;
     form.elements.quantidadeDisponivel.value = produto.quantidadeDisponivel;
+    campoImagem.value = produto.imagemUrl || "";
+    atualizarPrevia();
     erroForm.hidden = true;
     tituloForm.textContent = "Editar anúncio #" + produto.idProduto;
     btnSalvar.textContent = "Salvar alterações";
@@ -177,6 +197,7 @@
       nomeProduto: form.elements.nomeProduto.value,
       detalheProduto: form.elements.detalheProduto.value,
       categoria: form.elements.categoria.value,
+      imagemUrl: campoImagem.value.trim(),
       valor: form.elements.valor.value === "" ? null : Number(form.elements.valor.value),
       quantidadeDisponivel: form.elements.quantidadeDisponivel.value === "" ? null : Number(form.elements.quantidadeDisponivel.value)
     };

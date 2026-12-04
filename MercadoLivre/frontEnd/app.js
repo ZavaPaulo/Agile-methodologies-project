@@ -99,6 +99,7 @@ function listarPedidos() {
 //  IMAGENS DOS PRODUTOS  —  É AQUI QUE VOCÊ TROCA AS URLs
 // ============================================================
 // A imagem de cada produto é escolhida nesta ordem:
+//   0) produto.imagemUrl  -> URL informada ao cadastrar/editar o anúncio (admin.html)
 //   1) IMAGENS_PRODUTO   -> imagem específica de UM produto (pelo idProduto)
 //   2) IMAGENS_CATEGORIA -> imagem padrão da categoria
 //   3) IMAGEM_PADRAO     -> usada quando nada acima combina
@@ -126,7 +127,8 @@ const IMAGENS_PRODUTO = {
 };
 
 function urlImagem(produto) {
-  return IMAGENS_PRODUTO[produto.idProduto] ||
+  return produto.imagemUrl ||
+         IMAGENS_PRODUTO[produto.idProduto] ||
          IMAGENS_CATEGORIA[produto.categoria] ||
          IMAGEM_PADRAO;
 } 

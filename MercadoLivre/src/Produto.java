@@ -9,6 +9,7 @@ public class Produto implements Serializable {
     private int quantidadeDisponivel;
     private final int idProduto;
     private String categoria;
+    private String imagemUrl; // opcional (http/https); null = usar imagem padrão
     private static final long serialVersionUID = 1L;
 
     //Construtor do produto
@@ -19,6 +20,13 @@ public class Produto implements Serializable {
         setQuantidadeDisponivel(quantidadeDisponivel);
         setCategoria(categoria);
         this.idProduto = proximoId.getAndIncrement();
+    }
+
+    // Construtor com imagem (URL opcional)
+    public Produto(String nomeProduto, String detalheProduto, double valor, int quantidadeDisponivel,
+                   String categoria, String imagemUrl) {
+        this(nomeProduto, detalheProduto, valor, quantidadeDisponivel, categoria);
+        setImagemUrl(imagemUrl);
     }
 
     private static final AtomicInteger proximoId = new AtomicInteger(1);
@@ -83,6 +91,36 @@ public class Produto implements Serializable {
         }
 
         this.categoria = categoria;
+    }
+
+    public String getImagemUrl() {
+        return imagemUrl;
+    }
+    /**
+     * Define a imagem do produto por URL. Vazio/nulo remove a imagem (volta ao padrão).
+     * Só aceita endereços http:// ou https:// válidos.
+     */
+    public void setImagemUrl(String imagemUrl) {
+        if (imagemUrl == null || imagemUrl.isBlank()) {
+            this.imagemUrl = null;
+            return;
+        }
+        String url = imagemUrl.trim();
+        if (url.length() > 2000) {
+            throw new IllegalArgumentException("A URL da imagem é muito longa!");
+        }
+        try {
+            java.net.URI uri = new java.net.URI(url);
+            String esquema = uri.getScheme();
+            if (esquema == null
+                    || !(esquema.equalsIgnoreCase("http") || esquema.equalsIgnoreCase("https"))
+                    || uri.getHost() == null) {
+                throw new IllegalArgumentException("A URL da imagem deve começar com http:// ou https://");
+            }
+        } catch (java.net.URISyntaxException erro) {
+            throw new IllegalArgumentException("A URL da imagem é inválida!");
+        }
+        this.imagemUrl = url;
     }
 
     public int getIdProduto() {

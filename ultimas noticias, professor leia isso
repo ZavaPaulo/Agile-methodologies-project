@@ -1,4 +1,4 @@
-coloquei isso na main pois sera a ultima atualizacao q faremos no projeto
+ultima atualizacao q faremos no projeto
 comandos:
 1 javac --add-modules jdk.httpserver -encoding UTF-8 -d out/production/Agile-methodologies-project MercadoLivre/src/*.java
 2 java --add-modules jdk.httpserver -cp out/production/Agile-methodologies-project MarketplaceServer

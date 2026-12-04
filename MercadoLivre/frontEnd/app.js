@@ -95,9 +95,47 @@ function listarPedidos() {
   return requisicaoApi("/pedidos");
 }
 
+// ============================================================
+//  IMAGENS DOS PRODUTOS  —  É AQUI QUE VOCÊ TROCA AS URLs
+// ============================================================
+// A imagem de cada produto é escolhida nesta ordem:
+//   1) IMAGENS_PRODUTO   -> imagem específica de UM produto (pelo idProduto)
+//   2) IMAGENS_CATEGORIA -> imagem padrão da categoria
+//   3) IMAGEM_PADRAO     -> usada quando nada acima combina
+// Pode usar link da internet (https://...) ou arquivo local
+// (ex.: "imagens/mouse.jpg", com a pasta "imagens" dentro de frontEnd).
+
+// 3) Imagem de reserva (também aparece se alguma URL falhar ao carregar)
+const IMAGEM_PADRAO = "https://placehold.co/600x600/EEEEEE/555555?text=Produto";
+
+// 2) Uma imagem por categoria (a chave é o nome EXATO da categoria)
+const IMAGENS_CATEGORIA = {
+  "Periféricos": "https://placehold.co/600x600/EEEEEE/555555?text=Perifericos",
+  "Áudio":       "https://placehold.co/600x600/EEEEEE/555555?text=Audio",
+  "Monitores":   "https://placehold.co/600x600/EEEEEE/555555?text=Monitores",
+  "Móveis":      "https://placehold.co/600x600/EEEEEE/555555?text=Moveis"
+};
+
+// 1) Uma imagem por produto (a chave é o idProduto; tem prioridade sobre a categoria)
+const IMAGENS_PRODUTO = {
+  1: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSm3gacY-xDQRTuAb_7GFsxvHKftZvRCjj3M-0lR0-uUQ&s=10",
+  2: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCJgLBjK2GuYP0r_e46Aiyq-oYJBciLI1dNAraz8VCWw&s=10",
+  3: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTywFp3_l7bzaY0-44_U1vS0BR2DrdQUEfTdyEatpIv6w&s",
+  4: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKoBaLgCCgcWC9dUw82lz38uOJFTyWW1gtoH2cU4ezDw&s=10",
+  5: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtRgF9fh7bI02Oul7F3t0mwFeWhukrCz2VIW3mqFVWgA&s=10"
+};
+
+function urlImagem(produto) {
+  return IMAGENS_PRODUTO[produto.idProduto] ||
+         IMAGENS_CATEGORIA[produto.categoria] ||
+         IMAGEM_PADRAO;
+} 
+
+// Mantém o nome icone() para não precisar mexer nos HTMLs que já a chamam.
 function icone(produto) {
-  const icones = {"Periféricos":"🖱️","Áudio":"🎧","Monitores":"🖥️","Móveis":"🪑"};
-  return icones[produto.categoria] || "📦";
+  return '<img src="' + escaparHtml(urlImagem(produto)) + '"' +
+    ' alt="' + escaparHtml(produto.nomeProduto) + '" loading="lazy"' +
+    ' onerror="this.onerror=null;this.src=\'' + IMAGEM_PADRAO + '\'">';
 }
 
 function montarCabecalho(consulta) {
